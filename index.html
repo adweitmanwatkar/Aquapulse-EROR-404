@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaPulse | Smart Water Intelligence</title>
+    <meta name="description" content="AquaPulse — AI-inspired water leak detection &amp; conservation system. Hackathon prototype with simulated IoT sensors.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ==================== AUTH SECTION ==================== -->
+    <div id="auth-section" class="auth-section">
+
+        <div class="auth-bg"></div>
+
+        <!-- LOGIN CARD -->
+        <div class="auth-card" id="login-card">
+            <div class="auth-header">
+                <div class="auth-logo">💧</div>
+                <h1>AquaPulse</h1>
+                <p class="auth-tagline">Smart Water Intelligence</p>
+                <p class="auth-desc">Detect leaks. Reduce waste. Protect every drop.</p>
+            </div>
+
+            <div id="login-error" class="form-alert error hidden"></div>
+            <div id="login-success" class="form-alert success hidden">Account created — you can now sign in.</div>
+
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="login-user">Username</label>
+                    <input type="text" id="login-user" autocomplete="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <div class="demo-cred-box">
+                <div class="demo-cred-head">🎭 DEMO ACCOUNT</div>
+                <div class="demo-cred-row">
+                    <code>admin / password123</code>
+                    <button id="btn-demo-fill" class="btn btn-mini" type="button">Auto-fill</button>
+                </div>
+                <p class="muted-note">Demo authentication runs entirely in your browser (localStorage). It is <strong>not</strong> production-grade security.</p>
+            </div>
+
+            <p class="auth-toggle">New here? <a href="#" id="link-register">Create an account</a></p>
+        </div>
+
+        <!-- REGISTER CARD -->
+        <div class="auth-card hidden" id="register-card">
+            <div class="auth-header">
+                <div class="auth-logo">💧</div>
+                <h1>AquaPulse</h1>
+                <p class="auth-tagline">Create your account</p>
+                <p class="auth-desc">Start conserving water today.</p>
+            </div>
+
+            <div id="register-error" class="form-alert error hidden"></div>
+
+            <form id="register-form" novalidate>
+                <div class="form-group">
+                    <label for="reg-user">Username</label>
+                    <input type="text" id="reg-user" autocomplete="username" placeholder="3+ characters, no spaces" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-pass">Password</label>
+                    <input type="password" id="reg-pass" autocomplete="new-password" placeholder="At least 6 characters" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-pass-confirm">Confirm Password</label>
+                    <input type="password" id="reg-pass-confirm" autocomplete="new-password" placeholder="Re-enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register Account</button>
+            </form>
+
+            <p class="auth-toggle">Already have an account? <a href="#" id="link-login">Sign in</a></p>
+        </div>
+    </div>
+
+    <!-- ==================== DASHBOARD SECTION ==================== -->
+    <div id="dashboard-section" class="dashboard hidden">
+
+        <!-- TOP NAVBAR -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="brand">💧<span>AquaPulse</span></div>
+                <div class="system-status" id="system-status"><span class="dot"></span><span id="system-status-text">STANDBY</span></div>
+            </div>
+            <div class="nav-right">
+                <button id="btn-presentation" class="nav-btn" title="Judge View / Presentation Mode"><span class="nav-ico">🎬</span><span class="nav-lbl">Judge View</span></button>
+                <div class="notif-wrap">
+                    <button id="btn-notif" class="nav-btn" title="Notifications"><span class="nav-ico">🔔</span><span class="notif-badge hidden" id="notif-count">0</span></button>
+                    <div id="notif-dropdown" class="notif-dropdown hidden"></div>
+                </div>
+                <button id="btn-settings" class="nav-btn" title="Settings"><span class="nav-ico">⚙️</span><span class="nav-lbl">Settings</span></button>
+                <div class="nav-user"><span class="user-label">Logged in as</span><strong id="display-username">User</strong></div>
+                <button id="btn-logout" class="btn btn-danger-outline btn-sm">Logout</button>
+            </div>
+        </nav>
+
+        <main class="container">
+
+            <!-- HERO / CONTROLS -->
+            <div class="hero">
+                <div class="hero-head">
+                    <h1>Smart Water Intelligence</h1>
+                    <p>Detect leaks before they become thousands of liters of waste.</p>
+                </div>
+                <div class="controls-area" id="controls-area">
+                    <div class="control-group">
+                        <label for="scenario-select">Simulation scenario</label>
+                        <select id="scenario-select">
+                            <option value="normal">Normal Day</option>
+                            <option value="night-leak">Night Leak</option>
+                            <option value="pipe-burst">Sudden Pipe Burst</option>
+                            <option value="continuous">Continuous Flow</option>
+                            <option value="multiple">Multiple Leaks</option>
+                            <option value="high-consumption">High Consumption</option>
+                        </select>
+                    </div>
+                    <button id="btn-run" class="btn btn-primary">▶ Run Simulation</button>
+                    <button id="btn-demo" class="btn btn-demo">🎬 Demo Mode</button>
+                </div>
+            </div>
+
+            <!-- DEMO BANNER -->
+            <div id="demo-banner" class="demo-banner hidden">
+                <span class="demo-pulse"></span>
+                <strong>Demo Mode Active</strong>
+                <span id="demo-step-label" class="demo-step-label"></span>
+                <span class="demo-spacer"></span>
+                <button id="btn-demo-pause" class="btn btn-mini">Pause</button>
+                <button id="btn-demo-reset" class="btn btn-mini btn-danger-outline">Reset Demo</button>
+            </div>
+
+            <div id="storage-warning" class="storage-warning hidden">⚠️ localStorage is unavailable in this browser — data will not persist between sessions.</div>
+
+            <!-- METRIC CARDS -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">💧</span><span class="metric-title">Current Flow</span></div>
+                    <div class="metric-value" id="metric-flow">0 <small>L/h</small></div>
+                    <div class="metric-sub" id="metric-flow-sub">Live sensor reading</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">📊</span><span class="metric-title">Total Consumption</span></div>
+                    <div class="metric-value" id="metric-consumption">0 <small>L</small></div>
+                    <div class="metric-sub" id="metric-consumption-sub">Today, simulated</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">🚰</span><span class="metric-title">Water Wasted</span></div>
+                    <div class="metric-value warn" id="metric-wasted">0 <small>L</small></div>
+                    <div class="metric-sub" id="metric-wasted-sub">From detected anomalies</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">⚠️</span><span class="metric-title">Anomalies</span></div>
+                    <div class="metric-value danger" id="metric-anomalies">0</div>
+                    <div class="metric-sub" id="metric-anomalies-sub">Highest severity: —</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">💰</span><span class="metric-title">Estimated Loss</span></div>
+                    <div class="metric-value danger" id="metric-loss">₹0</div>
+                    <div class="metric-sub" id="metric-loss-sub">At ₹0.05 / liter</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-top"><span class="metric-ico">🌱</span><span class="metric-title">Water Saved</span></div>
+                    <div class="metric-value success" id="metric-saved">0 <small>L</small></div>
+                    <div class="metric-sub" id="metric-saved-sub">Estimated conservation</div>
+                </div>
+            </div>
+
+            <!-- ALERT CENTER -->
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>🚨 Alert Center</h2>
+                    <div class="panel-actions">
+                        <button id="btn-ack-all" class="btn btn-mini">✓ Acknowledge All</button>
+                        <button id="btn-clear-alerts" class="btn btn-mini btn-danger-outline">Clear Alerts</button>
+                    </div>
+                </div>
+                <div id="alerts-list" class="alerts-list"></div>
+                <div id="alerts-empty" class="empty-state hidden">No anomalies detected — the household is operating optimally. 🎉</div>
+            </section>
+
+            <!-- CHART + SENSOR -->
+            <div class="grid-main">
+                <section class="panel chart-panel">
+                    <div class="panel-head">
+                        <h2>📈 Flow Analysis</h2>
+                        <div class="view-controls" id="view-controls">
+                            <button class="view-btn active" data-view="24">24H</button>
+                            <button class="view-btn" data-view="12">12H</button>
+                            <button class="view-btn" data-view="6">6H</button>
+                        </div>
+                    </div>
+                    <div id="chart-error" class="chart-error hidden"></div>
+                    <div class="chart-wrap"><canvas id="waterChart"></canvas></div>
+                    <div class="chart-legend">
+                        <span><i class="dot-lg" style="background:#3b82f6"></i>Normal flow</span>
+                        <span><i class="dot-lg" style="background:#ef4444"></i>Anomaly</span>
+                        <span><i class="band-lg"></i>Low-usage window (00:00–06:00)</span>
+                    </div>
+                </section>
+
+                <section class="panel sensor-panel">
+                    <h2>📡 Sensor Status</h2>
+                    <div class="sensor-row"><span>Sensor</span><strong id="sensor-name">FLOW-SENSOR-01</strong></div>
+                    <div class="sensor-row"><span>Status</span><span class="pill success" id="sensor-status">ONLINE</span></div>
+                    <div class="sensor-row"><span>Connection</span><span class="pill neutral" id="sensor-conn">SIMULATED IoT</span></div>
+                    <div class="sensor-row"><span>Last update</span><strong id="sensor-last-update">—</strong></div>
+                    <div class="sensor-flow-box">
+                        <div class="sensor-flow-label">Current Flow</div>
+                        <div class="sensor-flow" id="sensor-flow">0.0 <small>L/h</small></div>
+                    </div>
+                    <div class="sensor-row"><span>Battery</span><strong id="sensor-battery-text">87%</strong></div>
+                    <div class="battery-bar"><div id="sensor-battery-fill" style="width:87%"></div></div>
+                    <div class="live-status" id="live-status">
+                        <span class="dot"></span><span id="live-status-text">IDLE</span>
+                    </div>
+                    <div class="sensor-actions">
+                        <button id="btn-monitor-start" class="btn btn-success btn-block">▶ Start Monitoring</button>
+                        <button id="btn-monitor-stop" class="btn btn-outline btn-block" disabled>⏹ Stop Monitoring</button>
+                    </div>
+                    <p class="muted-note">Sensor data is <strong>simulated in the browser</strong> — no physical hardware is connected.</p>
+                </section>
+            </div>
+
+            <!-- CONSERVATION IMPACT -->
+            <section class="panel conservation">
+                <div class="panel-head">
+                    <h2>🌱 Conservation Impact</h2>
+                    <span class="tag-est">estimates based on simulated data</span>
+                </div>
+                <div class="con-grid">
+                    <div class="con-chip"><span class="con-label">Water wasted today</span><strong id="con-wasted">0 L</strong></div>
+                    <div class="con-chip"><span class="con-label">Water saved (est.)</span><strong id="con-saved" class="success">0 L</strong></div>
+                    <div class="con-chip"><span class="con-label">Money saved (est.)</span><strong id="con-money" class="success">₹0</strong></div>
+                    <div class="con-chip"><span class="con-label">Household uses saved</span><strong id="con-household">0</strong></div>
+                    <div class="con-chip"><span class="con-label">CO₂ avoided (est.)</span><strong id="con-co2">0 kg</strong></div>
+                    <div class="con-chip"><span class="con-label">Water bottles saved</span><strong id="con-bottles">0</strong></div>
+                </div>
+                <div class="goal-box">
+                    <div class="goal-head"><span>Water Conservation Goal</span><span id="goal-text">0 / 1,000 L saved</span></div>
+                    <div class="goal-bar"><div id="goal-fill"></div></div>
+                    <p class="goal-note" id="goal-note">Conservation figures are estimates: the prototype assumes timely action on alerts.</p>
+                </div>
+            </section>
+
+            <!-- AI INSIGHT + WHY -->
+            <div class="grid-2">
+                <section class="panel">
+                    <h2>🧠 AI Insight</h2>
+                    <p class="ai-text" id="ai-text">Running smart anomaly analysis…</p>
+                    <div class="conf-row">
+                        <span>Detection confidence</span>
+                        <strong id="ai-confidence-text">—</strong>
+                    </div>
+                    <div class="conf-bar"><div id="ai-confidence-fill"></div></div>
+                    <p class="muted-note" id="ai-confidence-note">Estimated confidence produced by the prototype's AI-inspired smart-detection engine — a future upgrade will use an Isolation Forest model trained on real IoT sensor data.</p>
+                </section>
+
+                <section class="panel">
+                    <h2>💡 Why AquaPulse?</h2>
+                    <ul class="why-list">
+                        <li><strong>REAL-TIME</strong><span>Monitor flow continuously.</span></li>
+                        <li><strong>SMART DETECTION</strong><span>Identify abnormal patterns.</span></li>
+                        <li><strong>INSTANT ALERTS</strong><span>Notify users immediately.</span></li>
+                        <li><strong>QUANTIFIED IMPACT</strong><span>Measure liters and money saved.</span></li>
+                        <li><strong>SCALABLE</strong><span>Ready for real IoT sensors.</span></li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- FUTURE INTEGRATION -->
+            <section class="panel future">
+                <h2>🔌 Future IoT Integration</h2>
+                <p class="future-intro">This prototype currently uses <strong>simulated sensor data</strong> running in the browser. In production, AquaPulse connects to real hardware:</p>
+                <div class="arch-flow">
+                    <div class="arch-node"><strong>IoT Flow Sensor</strong><span>measures flow</span></div><span class="arch-arrow">→</span>
+                    <div class="arch-node"><strong>ESP32 / Edge Device</strong><span>reads &amp; transmits</span></div><span class="arch-arrow">→</span>
+                    <div class="arch-node"><strong>MQTT / API</strong><span>secure stream</span></div><span class="arch-arrow">→</span>
+                    <div class="arch-node"><strong>AquaPulse Backend</strong><span>stores &amp; processes</span></div><span class="arch-arrow">→</span>
+                    <div class="arch-node"><strong>AI Anomaly Detection</strong><span>Isolation Forest</span></div><span class="arch-arrow">→</span>
+                    <div class="arch-node"><strong>Dashboard + Alerts</strong><span>you are here</span></div>
+                </div>
+            </section>
+
+            <!-- PRODUCT STORY (shown in Judge View) -->
+            <section id="product-story" class="panel story">
+                <h2>AquaPulse — The Product Story</h2>
+                <div class="story-flow">
+                    <div class="story-node"><span class="story-ico">🔍</span><strong>DETECT</strong><span>Sensors stream flow data 24/7</span></div><span class="story-arrow">→</span>
+                    <div class="story-node"><span class="story-ico">🚨</span><strong>ALERT</strong><span>Smart engine flags anomalies instantly</span></div><span class="story-arrow">→</span>
+                    <div class="story-node"><span class="story-ico">📏</span><strong>QUANTIFY</strong><span>Liters wasted &amp; financial loss measured</span></div><span class="story-arrow">→</span>
+                    <div class="story-node"><span class="story-ico">🌱</span><strong>CONSERVE</strong><span>Actionable insights protect every drop</span></div>
+                </div>
+            </section>
+
+            <!-- DETECTION HISTORY -->
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>🗂️ Detection History</h2>
+                    <div class="panel-actions history-actions">
+                        <button id="btn-clear-history" class="btn btn-mini btn-danger-outline">Clear History</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date / Time</th><th>Scenario</th><th>Consumption</th><th>Wasted</th><th>Anomalies</th><th>Est. Loss</th><th>Severity</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body"></tbody>
+                    </table>
+                </div>
+                <div id="history-empty" class="empty-state hidden">No simulation runs recorded yet — run a scenario to build history.</div>
+            </section>
+
+            <footer class="footer">
+                <p><strong>AquaPulse</strong> — Smart AI Water Leak Detection &amp; Conservation · Hackathon prototype for <strong>ITECHROOTS 16.0 – HackPreneur'26</strong> (Problem: Water Conservation &amp; Leak Detection using IoT and AI) · Team <strong>ERROR-404</strong> · YCCE, Nagpur.</p>
+                <p class="muted-note">All sensor data is simulated in the browser. Authentication is DEMO-only (localStorage) and is not production-grade security.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>⚙️ Settings</h2>
+                <button class="modal-close" id="btn-close-settings">✕</button>
+            </div>
+            <form id="settings-form">
+                <div class="form-group">
+                    <label for="set-cost">Water cost per liter (₹)</label>
+                    <input type="number" id="set-cost" min="0" max="100" step="0.01" required>
+                    <p class="muted-note">Used by every cost calculation in the dashboard. Default: ₹0.05 / L.</p>
+                </div>
+                <div class="form-group">
+                    <label for="set-interval">Simulation interval</label>
+                    <select id="set-interval">
+                        <option value="1">1 second</option>
+                        <option value="2">2 seconds</option>
+                        <option value="5">5 seconds</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="set-sensitivity">Alert sensitivity</label>
+                    <select id="set-sensitivity">
+                        <option value="low">Low (fewer alerts)</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High (catches more)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="set-theme">Theme</label>
+                    <select id="set-theme">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+                <div class="form-group form-check">
+                    <label for="set-automonitor">Auto-start monitoring after login</label>
+                    <input type="checkbox" id="set-automonitor">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="btn-reset-settings" class="btn btn-danger-outline">Reset Settings</button>
+                    <span class="modal-spacer"></span>
+                    <button type="button" id="btn-close-settings-2" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== HISTORY VIEW MODAL ==================== -->
+    <div id="view-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>📄 Run Details</h2>
+                <button class="modal-close" id="btn-close-view">✕</button>
+            </div>
+            <div id="view-modal-body"></div>
+            <div class="modal-actions">
+                <span class="modal-spacer"></span>
+                <button id="btn-close-view-2" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DEMO SUMMARY MODAL ==================== -->
+    <div id="demo-summary-modal" class="modal-overlay hidden">
+        <div class="modal-card demo-summary-card">
+            <div class="modal-head">
+                <h2>🎬 Demo Complete — Conservation Summary</h2>
+                <button class="modal-close" id="btn-close-demo-summary">✕</button>
+            </div>
+            <div id="demo-summary-body"></div>
+            <div class="modal-actions">
+                <span class="modal-spacer"></span>
+                <button id="btn-close-demo-summary-2" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="js/data.js" defer></script>
+    <script src="js/detect.js" defer></script>
+    <script src="js/cost.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/demo.js" defer></script>
+    <script src="js/app.js" defer></script>
+</body>
+</html>
